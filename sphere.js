@@ -14,7 +14,7 @@ let yaw=0,flow=0,pit=0,pitTo=0,vy=0,aim=null,zoom=1,zoomTo=1,dim=1,W=1,H=1,seen=
 const off=r=>yaw*PACE[r]+flow*DRIFT[r],wrap=a=>a-Math.round(a/(2*Math.PI))*2*Math.PI,at=t=>wrap(t.a+off(t.r));
 const ar=()=>document.documentElement.lang==='ar';
 
-if(!gl){ball.classList.add('flat');const u=document.createElement('div');u.className='strip';FILMS.forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',f.ar);b.innerHTML=`<img src="v/${f.v}.jpg" alt="" loading="lazy">`;b.onclick=()=>show(i);u.append(b)});ball.append(u)}
+if(!gl){ball.classList.add('flat');const u=document.createElement('div');u.className='strip';FILMS.forEach((f,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',f.ar);b.innerHTML=`<img src="v/${f.v}.webp" alt="" loading="lazy">`;b.onclick=()=>show(i);u.append(b)});ball.append(u)}
 
 /* ---- drawing: one instanced call, each tile bent to the wall ---- */
 let P,U={},live=[];
@@ -106,7 +106,7 @@ cv.onblur=()=>point(-1);
 /* ---- the film in the middle ---- */
 function words(){if(open<0)return;const f=FILMS[open];name.textContent=ar()?f.ar:f.en;link.hidden=!f.u;if(f.u){link.href=f.u;const y=/youtu/.test(f.u);link.textContent=ar()?`${f.n} مشاهدة على ${y?'يوتيوب':'تيك توك'}`:`${f.n} views on ${y?'YouTube':'TikTok'}`}box.querySelector('button').setAttribute('aria-label',ar()?'إغلاق':'Close')}
 let from=0;film.addEventListener('volumechange',()=>{if(!film.muted)from=scrollY});
-function show(k){const f=FILMS[k];from=scrollY;film.muted=false;point(-1);open=k;zoomTo=1.18;box.hidden=false;box.className=f.h?'wide':'';ball.classList.add('playing');film.poster=`v/${f.v}.jpg`;film.src=f.f?full(f.v):`v/${f.v}.mp4`;film.loop=!f.f;words();box.style.animation='none';box.offsetWidth;box.style.animation='';film.play().catch(()=>{});wake();window.PLAY&&PLAY()}
+function show(k){const f=FILMS[k];from=scrollY;film.muted=false;point(-1);open=k;zoomTo=1.18;box.hidden=false;box.className=f.h?'wide':'';ball.classList.add('playing');film.poster=`v/${f.v}.webp`;film.src=full(f.v);film.loop=!f.f;words();box.style.animation='none';box.offsetWidth;box.style.animation='';film.play().catch(()=>{});wake();window.PLAY&&PLAY()}
 function shut(){if(open<0)return;open=-1;zoomTo=1;box.hidden=true;ball.classList.remove('playing');film.pause();film.removeAttribute('src');film.load();wake();window.PLAY&&PLAY()}
 box.querySelector('button').onclick=()=>{shut();cv.focus({preventScroll:true})};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&open>=0&&!document.querySelector('dialog[open]'))shut()});

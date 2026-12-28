@@ -72,6 +72,10 @@ let fT=0,fN=0,fS=0,lastScroll=-1e9;
 const watch=t=>{if(fT&&t-fT<400){fS+=t-fT;fN++}fT=t;if(fN>=70){if(fS/fN>26&&cap>1)cap--;fN=fS=0}if(performance.now()-lastScroll<200)requestAnimationFrame(watch);else fT=0};
 addEventListener('scroll',()=>{const n=performance.now(),idle=n-lastScroll>=200;lastScroll=n;if(idle&&!fT)requestAnimationFrame(watch)},{passive:true});
 
+/* ---- the design rows fetch their pictures only when the reader is close to them ---- */
+const rows=new IntersectionObserver(es=>es.forEach(({target:r,isIntersecting:x})=>{if(x){rows.unobserve(r);r.querySelectorAll('img[data-src]').forEach(i=>{i.loading='eager';i.src=i.dataset.src;i.removeAttribute('data-src')})}}),{rootMargin:'1400px 0px'});
+$$('.run').forEach(r=>rows.observe(r));
+
 /* ---- layered covers assemble once ---- */
 const deep=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.firstChild.classList.add('go');deep.unobserve(e.target)}}),{rootMargin:'0px 0px -20% 0px'});
 $$('.stage').forEach(s=>deep.observe(s));
@@ -90,7 +94,7 @@ const dlg=$('#player'),film=dlg.querySelector('video');
 const hush=()=>{BALL.pause();$$('.screen video[controls]').forEach(v=>{v.muted=true})};
 $$('button.clip').forEach(c=>c.onclick=()=>{
   const s=c.closest('.show');if(s)return screen(s,c);
-  hush();film.poster=`v/${c.dataset.v}.jpg`;film.src=full(c.dataset.v);dlg.className=c.classList.contains('h')?'wide':'';
+  hush();film.poster=`v/${c.dataset.v}.webp`;film.src=full(c.dataset.v);dlg.className=c.classList.contains('h')?'wide':'';
   $('#pt').textContent=c.querySelector('b').textContent;$('#pd').textContent=c.querySelector('small').textContent;
   dlg.showModal();pick();film.play().catch(()=>{});
 });
@@ -99,7 +103,7 @@ let from=0;
 function screen(s,c){
   hush();const box=s.querySelector('.screen'),k=c.dataset.v;let v=box.querySelector('video[controls]');
   if(!v){box.innerHTML='<video controls playsinline loop></video>';v=box.firstChild;v.onvolumechange=()=>{if(!v.muted){from=scrollY;$$('.screen video[controls]').forEach(o=>{if(o!==v)o.muted=true})}}}
-  v.muted=false;v.volume=.7;v.poster=`v/${k}.jpg`;v.src=full(k);from=scrollY;
+  v.muted=false;v.volume=.7;v.poster=`v/${k}.webp`;v.src=full(k);from=scrollY;
   s.querySelectorAll('.thumbs .clip').forEach(t=>t.setAttribute('aria-pressed',t.dataset.v===k));
   v.play().catch(()=>{});
   const r=box.getBoundingClientRect(),hh=$('header').offsetHeight;
