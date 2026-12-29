@@ -279,8 +279,6 @@ a.clip{text-decoration:none}a.clip:hover b{text-decoration:underline;text-underl
 /* Boharatak Alina: all the posts pass by in rows */
 .brand{text-align:center;margin:clamp(60px,8vw,110px) auto 30px}.brand img{width:150px;height:auto;border-radius:12px;margin:0 auto 16px;display:block}.brand h3{font-size:clamp(28px,3.6vw,48px);color:var(--t)}.brand p{font-size:17px;opacity:.86}
 .run{direction:ltr;display:flex;overflow-x:auto;scrollbar-width:none;margin:0 calc(50% - 50vw) 12px}.run>div{display:flex;gap:12px;padding-right:12px;flex:none}.run img{height:clamp(170px,19vw,290px);width:auto;aspect-ratio:1;object-fit:cover;border-radius:6px;flex:none;max-width:none}.run.wide img{aspect-ratio:1.6}#design .three{margin-top:60px}
-@media(prefers-reduced-motion:no-preference){body:not(.still) .run{overflow:hidden}body:not(.still) .run>div{animation:run 90s linear infinite}body:not(.still) .run.back>div{animation-direction:reverse}.run:hover>div{animation-play-state:paused!important}}
-@keyframes run{to{transform:translateX(-100%)}}
 @media(max-width:760px){.thumbs,.thumbs.few{grid-template-columns:repeat(2,minmax(0,1fr))}.solo{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}}
 
 /* two sides over their own footage, melting into each other in the middle */
@@ -301,3 +299,23 @@ html:has(dialog[open]){overflow:hidden}
 .bio img{border-radius:0;-webkit-mask:radial-gradient(closest-side,#000 62%,#0000);mask:radial-gradient(closest-side,#000 62%,#0000);width:clamp(170px,27vw,340px)}
 #about :is(.steps li,.jobs li,dl div,dl+p){border-color:#8cc4ff59}
 @media(max-width:560px){.arena{padding-inline:10px}.arena .halves{gap:10px}.arena .thumbs{justify-content:flex-start;gap:8px}.arena .thumbs .clip{flex:0 0 72px}.arena .show h3{font-size:19px;min-height:2.9em;display:grid;place-items:center}.arena .show>p{min-height:3.4em}}
+
+/* rows that follow the hand (rail.js) */
+.run,.rail{direction:ltr;display:flex;overflow:hidden;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none}.run.held,.rail.held,.held *{cursor:grabbing!important}
+.run>div,.rail>div{will-change:transform}.run img,.rail img{-webkit-user-drag:none;-webkit-touch-callout:none}
+.rail{margin:0 calc(50% - 50vw);padding:8px 0}.rail>div{display:flex;flex:none;gap:14px;padding-right:14px}
+.rail .clip{position:relative;flex:none;width:clamp(180px,17.5vw,300px);cursor:inherit}[lang=ar] .rail .clip{direction:rtl}
+.rail .clip::after{content:"";position:absolute;inset:55% 0 0;background:linear-gradient(#0000,#000c);border-radius:0 0 8px 8px;pointer-events:none}
+.rail b,.rail small{position:absolute;z-index:1;inset-inline:12px;margin:0!important;text-align:start;text-shadow:0 1px 8px #000}.rail b{bottom:36px;font-size:16px!important;line-height:1.4!important}.rail small{bottom:12px;display:block!important;font-size:13px;line-height:1.5;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail .pic i{bottom:auto;top:12px;width:34px;height:34px}.rail .pic i::after{inset:10px 9px 10px 13px}
+.ring{perspective:1500px;padding:56px 0}
+/* cards turn through the flat plane of their row, which must not catch the press */
+.ring>div{pointer-events:none}.ring .clip{pointer-events:auto}.ring>div{transform-style:preserve-3d;gap:12px;padding-right:12px}.ring .clip{width:clamp(170px,15vw,270px)}
+.pull{text-align:center;margin:18px auto 0;font-size:15px;opacity:.8}
+#fish,#cgi{overflow-x:clip}
+/* one brand: a screen, and its reels beside it */
+#nahdet{--s:#05305f;--t:#8fcbff}.mark{display:block;width:118px;height:auto;margin:0 auto 18px}
+.onebrand{display:grid;grid-template-columns:minmax(0,380px) minmax(0,520px);justify-content:center;gap:clamp(24px,4vw,64px);align-items:center;margin:0 auto}.onebrand.flipd{grid-template-columns:auto minmax(0,380px)}.onebrand.flipd .screen{order:2}
+.onebrand .screen{width:100%;box-shadow:0 18px 60px #0009}.side{width:100%;text-align:start}.side h3{font-size:22px;margin:0 0 12px}.side .thumbs+h3{margin-top:26px}
+.side .thumbs{grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:560px;margin:0;gap:14px}.flipd .side .thumbs{grid-template-columns:repeat(3,96px)}
+@media(max-width:760px){.onebrand,.onebrand.flipd{grid-template-columns:minmax(0,1fr);justify-items:center}.onebrand .screen,.onebrand.flipd .screen{order:0;width:min(100%,320px)}.side .thumbs,.flipd .side .thumbs{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.side{text-align:center}.ring{padding:34px 0}.rail .clip{width:min(56vw,230px)}.ring .clip{width:min(46vw,200px)}}

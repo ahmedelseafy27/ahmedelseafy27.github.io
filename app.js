@@ -11,7 +11,8 @@ function words(){
   if(still)return;
   $$('h1,.band h2').forEach(h=>{
     if(h.done)return;
-    h.innerHTML=h.textContent.trim().split(/\s+/).map((w,i)=>`<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
+    /* in Arabic a Latin name stays one piece, or its words would swap places */
+    h.innerHTML=h.textContent.trim().match(isAr()?/[!-~]+(?:\s+[!-~]+)*|\S+/g:/\S+/g).map((w,i)=>`<span class="w"><span style="--i:${i}">${w}</span></span>`).join(' ');
     h.classList.remove('up');h.go=()=>{h.classList.add('up')};seenOnce.observe(h)});
 }
 if(!calm)$$('.big').forEach(b=>{
@@ -56,7 +57,9 @@ function pick(){
   busy=0;lastPick=performance.now();
   const h=halt(),mid=innerHeight/2,cx=innerWidth/2;
   if(h||!on.has(reel))stop(reel);else if(reel.paused){if(!reel.src)reel.src=reel.dataset.src;reel.play().catch(()=>{})}
-  const near=h?[]:[...on].filter(v=>v!==reel&&!v.closest('.off')).map(v=>{const r=v.parentNode.getBoundingClientRect();return[v,Math.round(Math.abs(r.top+r.height/2-mid)/60)*1e4+Math.abs(r.left+r.width/2-cx)-(v===hot?1e7:0)-(v.closest('.lead1')?1e6:0)]}).sort((a,b)=>a[1]-b[1]).slice(0,cap).map(x=>x[0]);
+  const near=h?[]:[...on].filter(v=>v!==reel&&!v.closest('.off')).map(v=>{const r=v.parentNode.getBoundingClientRect();return[v,Math.round(Math.abs(r.top+r.height/2-mid)/60)*1e4+Math.abs(r.left+r.width/2-cx)-(v===hot?1e7:0)-(v.closest('.lead1')?1e6:0)]}).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+  /* in a moving row every film on screen plays */
+  near.length=Math.min(near.length,near[0]?.closest('.rail')?cap+(innerWidth<760?1:3):cap);
   vids.forEach(v=>near.includes(v)?start(v):stop(v));
 }
 const later=()=>{if(performance.now()-lastPick>500)pick();else{clearTimeout(busy);busy=setTimeout(pick,140)}};
@@ -82,7 +85,7 @@ $$('.stage').forEach(s=>deep.observe(s));
 
 /* ---- stop / start all motion ---- */
 function stillness(){
-  document.body.classList.toggle('still',still);SCENES.set(!still);BALL.set(!still);
+  document.body.classList.toggle('still',still);SCENES.set(!still);BALL.set(!still);RAILS.wake();
   const b=$('#still');b.setAttribute('aria-pressed',still);
   b.setAttribute('aria-label',still?(isAr()?'تشغيل الحركة':'Play all motion'):(isAr()?'إيقاف الحركة':'Pause all motion'));
   b.querySelector('path').setAttribute('d',still?'M5 2l16 10L5 22z':'M5 3h5v18H5zM14 3h5v18h-5z');
@@ -115,7 +118,7 @@ addEventListener('scroll',()=>{if(Math.abs(scrollY-from)<40)return;$$('.screen v
 $$('.show').forEach(s=>{const b=s.querySelector('.screen');new IntersectionObserver(([e])=>{const f=b.querySelector('video[controls]');if(!f)return;if(!e.isIntersecting)f.pause();else if(f.muted&&!still)f.play().catch(()=>{})}).observe(b)});
 $('#shut').onclick=()=>dlg.close();
 dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
-dlg.onclose=()=>{film.pause();film.removeAttribute('src');film.load();pick()};
+dlg.onclose=()=>{RAILS.wake();film.pause();film.removeAttribute('src');film.load();pick()};
 
 /* the bar on top wears the colour of the section under it and marks its name */
 const nav=$('header nav'),bar=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
